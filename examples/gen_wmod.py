@@ -4,7 +4,7 @@ This file seeks to find an example of an automaton whose shortest non-opaque str
 from automata_gen.erdos_renyi import gen_erdos_renyi
 from automata_gen.desops_gen import gen_desops
 from automata_gen.filter import filter_gen
-from automata_gen.util import rename_events
+from automata_gen.util import stringify_automaton
 
 import DESops as d
 from DESops.file.wmod_to_igraph import write_wmod, write_wmod_multi
@@ -18,7 +18,7 @@ def write_random_wmod(num_automata, num_states,
                       output_directory="output", filename_prefix=""):
     if events_uc is None:
         events_uc = set()
-    if events:
+    if events is not None:
         if events_uc and not events_uc.issubset(events):
             raise ValueError("Uncontrollable events must be a subset of the event set.")
 
@@ -44,11 +44,8 @@ def write_random_wmod(num_automata, num_states,
         print(f"Generating automaton #{i}. Writing to '{str(filename)}'")
 
         g = next(gen)  # generate an automaton
-        g.vs['name'] = [str(i) for i in g.vs.indices]  # ensure state names are strings
-        event_map = {e: str(e) for e in g.events}
-        rename_events(g, event_map)  # ensure event names are strings
-        g.Euc = {str(e) for e in events_uc}  # set uncontrollable events
-
+        stringify_automaton(g)
+        print(g)
         write_wmod(filename, g)
 
     print("Finished generation")
